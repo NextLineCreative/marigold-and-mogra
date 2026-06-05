@@ -1,0 +1,3 @@
+# Presentation deck & its tooling are deliverables, not part of the deployed site.
+deck/
+*.pptx

@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+/* =========================================================================
+   Marigold & Mogra — design tokens
+   Every colour, font, radius, shadow and easing curve used across the site
+   is declared here as a Tailwind v4 @theme token. Components reference the
+   generated utilities (bg-cream, text-forest, rounded-petal …) — never raw
+   hex. Cream + blush + sage + deep-green.
+   ========================================================================= */
+@theme {
+  /* — Cream / canvas ————————————————————————————————————————————— */
+  --color-cream: #fbf6ee;
+  --color-cream-deep: #f5ecdc;
+  --color-parchment: #efe4d2;
+  --color-shell: #fdfaf4;
+
+  /* — Blush / romance ——————————————————————————————————————————— */
+  --color-blush-wash: #f8e6e1;
+  --color-blush: #ecc8c0;
+  --color-blush-deep: #d89c93;
+  --color-rose: #be7468;
+  --color-rose-deep: #a4564a;
+
+  /* — Sage ——————————————————————————————————————————————————————— */
+  --color-sage-soft: #cad4c0;
+  --color-sage: #a6b59c;
+  --color-sage-deep: #7b8f6f;
+
+  /* — Green / ink ———————————————————————————————————————————————— */
+  --color-fern: #4e6b53;
+  --color-forest: #2c3d31;
+  --color-forest-deep: #1e2a22;
+  --color-ink: #322e28;
+  --color-ink-soft: #67604f;
+  --color-ink-faint: #8d8474;
+
+  /* — Gilt accent ———————————————————————————————————————————————— */
+  --color-gold: #bf9f63;
+  --color-gold-soft: #ddc792;
+
+  /* — Type ———————————————————————————————————————————————————————— */
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-body: var(--font-garamond), "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-script: var(--font-pinyon), "Pinyon Script", "Segoe Script", cursive;
+
+  /* — Radii (large, soft) ———————————————————————————————————————— */
+  --radius-soft: 0.875rem;
+  --radius-petal: 1.5rem;
+  --radius-bloom: 2.5rem;
+  --radius-pillow: 3.5rem;
+
+  /* — Shadows ————————————————————————————————————————————————————— */
+  --shadow-soft: 0 8px 24px -16px rgba(44, 61, 49, 0.32);
+  --shadow-petal: 0 18px 44px -26px rgba(44, 61, 49, 0.42);
+  --shadow-bloom: 0 34px 70px -32px rgba(44, 61, 49, 0.5);
+  --shadow-bud: 0 4px 14px -6px rgba(44, 61, 49, 0.45);
+
+  /* — Easing ————————————————————————————————————————————————————— */
+  --ease-petal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-stem: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* — Idle animations (decorative, reduced-motion gated below) ——— */
+  --animate-sway: sway 7s var(--ease-petal) infinite;
+  --animate-breathe: breathe 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 9s linear infinite;
+  --animate-accordion-down: accordion-down 0.32s var(--ease-petal);
+  --animate-accordion-up: accordion-up 0.28s var(--ease-petal);
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.4deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -120% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+
+/* Petals: outer falls (translateY), inner sways + rotates. Transform/opacity
+   only, so the whole hero stays GPU-composited. */
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -16vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 116vh, 0);
+  }
+}
+
+@keyframes petal-sway {
+  0% {
+    transform: translate3d(calc(var(--drift, 24px) * -1), 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--drift, 24px), 0, 0) rotate(var(--spin, 200deg));
+  }
+}
+
+/* Falling dot for the hero's "scroll" cue. */
+@keyframes stem-fall {
+  0% {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(320%);
+    opacity: 0;
+  }
+}
+
+/* =========================================================================
+   Base layer
+   ========================================================================= */
+@layer base {
+  :root {
+    --vine-rail: 4.5rem; /* width reserved on the left for the growing vine */
+  }
+
+  * {
+    border-color: color-mix(in oklab, var(--color-sage) 40%, transparent);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem; /* fallback for hash jumps when JS is off */
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-forest);
+    font-family: var(--font-body);
+    font-feature-settings: "liga" 1, "calt" 1, "onum" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--color-forest);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-blush);
+    color: var(--color-forest-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fern);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Honour the platform "reduce motion" preference everywhere. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* =========================================================================
+   Decorative utilities — soft watercolour washes + a whisper of paper grain.
+   ========================================================================= */
+@utility watercolor-cream {
+  background-image:
+    radial-gradient(60% 50% at 12% 8%, color-mix(in oklab, var(--color-blush-wash) 70%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 88% 22%, color-mix(in oklab, var(--color-sage-soft) 60%, transparent), transparent 72%),
+    radial-gradient(70% 60% at 50% 100%, color-mix(in oklab, var(--color-parchment) 80%, transparent), transparent 75%);
+}
+
+@utility watercolor-sage {
+  background-image:
+    radial-gradient(50% 50% at 20% 0%, color-mix(in oklab, var(--color-sage-soft) 75%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 90% 60%, color-mix(in oklab, var(--color-blush-wash) 55%, transparent), transparent 72%);
+}
+
+@utility watercolor-forest {
+  background-image:
+    radial-gradient(55% 50% at 10% 0%, color-mix(in oklab, var(--color-fern) 38%, transparent), transparent 68%),
+    radial-gradient(60% 60% at 95% 100%, color-mix(in oklab, var(--color-rose) 26%, transparent), transparent 72%);
+}
+
+@utility grain {
+  position: relative;
+}
+@utility grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+}
+
+/* Hide the scrollbar on horizontal carousels (still scrollable/keyboard-able). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Thin uppercase eyebrow label used above section titles. */
+@utility eyebrow {
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-sage-deep);
+}
+
+/* Decorative drop-cap for the first letter of a story's opening line. */
+@utility drop-cap {
+  &::first-letter {
+    float: left;
+    margin-right: 0.6rem;
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    line-height: 0.7;
+    font-weight: 500;
+    color: var(--color-rose);
+  }
+}
+
+/* A drawn-by-hand underline that sits under script words. */
+@utility ink-underline {
+  background-image: linear-gradient(transparent 62%, color-mix(in oklab, var(--color-blush) 80%, transparent) 0);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
